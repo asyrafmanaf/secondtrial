@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Treasure Adventure: Misi Harta Karun Dasar Laut</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #0f172a, #1e3a8a, #0284c7);
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.22);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 30, 60, 0.4);
+            --accent-yellow: #facc15;
+            --accent-cyan: #06b6d4;
+            --accent-green: #4ade80;
+            --accent-red: #f87171;
+            --text-main: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--primary-gradient);
+            color: var(--text-main);
+        }
+
+        h1, h2, h3, .game-title {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* Ambient Ocean Floating Background */
+        .ocean-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -50px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.1);
+            animation: floatUp 12s infinite linear;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-110vh) translateX(50px) scale(1.2); opacity: 0; }
+        }
+
+        /* Screen Wrapper */
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Glassmorphic Panel Styles */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--glass-shadow);
+            padding: 35px;
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Premium Buttons */
+        .btn {
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 10px 25px rgba(2, 132, 199, 0.6);
+            background: linear-gradient(135deg, #7dd3fc, #0369a1);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f43f5e, #be123c);
+            box-shadow: 0 6px 20px rgba(190, 18, 60, 0.4);
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #fb7185, #9f1239);
+            box-shadow: 0 10px 25px rgba(190, 18, 60, 0.6);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #eab308, #ca8a04);
+            box-shadow: 0 6px 20px rgba(202, 138, 4, 0.4);
+            color: #1e293b;
+            font-weight: 700;
+        }
+        .btn-accent:hover {
+            background: linear-gradient(135deg, #fde047, #a16207);
+            box-shadow: 0 10px 25px rgba(202, 138, 4, 0.6);
+        }
+
+        /* Loading Screen Specifics */
+        #loading-screen .logo-container {
+            font-size: 42px;
+            color: var(--accent-yellow);
+            text-shadow: 0 0 20px rgba(250, 204, 21, 0.6), 0 4px 10px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            height: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+            box-shadow: 0 0 10px var(--accent-cyan);
+            transition: width 0.1s linear;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); text-shadow: 0 0 30px rgba(250, 204, 21, 0.9); }
+        }
+
+        /* Audio Control Bar Widget */
+        .audio-widget {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            padding: 8px 14px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Main Menu Layout */
+        .menu-title {
+            font-size: 38px;
+            color: #fff;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        .menu-subtitle {
+            font-size: 18px;
+            color: var(--accent-cyan);
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        /* Avatar Selection Grid */
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .avatar-card {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 18px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .avatar-card:hover {
+            background: rgba(255,255,255,0.18);
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+        }
+        .avatar-card.selected {
+            background: rgba(6, 182, 212, 0.25);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+        .avatar-img {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .avatar-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .avatar-status {
+            font-size: 11px;
+            color: var(--accent-yellow);
+            background: rgba(0,0,0,0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Level Select Map */
+        .map-container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: var(--glass-shadow);
+            backdrop-filter: blur(12px);
+        }
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            padding-bottom: 15px;
+        }
+        .stats-badge-container {
+            display: flex;
+            gap: 15px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .stat-pill {
+            background: rgba(0,0,0,0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .zone-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .zone-row {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 18px;
+            padding: 16px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .zone-row:hover:not(.locked) {
+            background: rgba(255,255,255,0.16);
+            transform: translateX(6px);
+            border-color: var(--accent-cyan);
+        }
+        .zone-row.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(0,0,0,0.25);
+        }
+        .zone-info {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            text-align: left;
+        }
+        .zone-icon {
+            font-size: 32px;
+            width: 55px;
+            height: 55px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .zone-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .zone-desc {
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 2px;
+        }
+        .zone-meta {
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* HUD top bar inside Gameplay */
+        .hud-bar {
+            width: 100%;
+            max-width: 750px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .heart-icon {
+            color: var(--accent-red);
+            font-size: 20px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        .combo-badge {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.6);
+            display: none;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            from { transform: scale(0); } to { transform: scale(1); }
+        }
+
+        /* Quest / Gameplay Layout */
+        .game-panel {
+            width: 100%;
+            max-width: 750px;
+            min-height: 400px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            box-shadow: var(--glass-shadow);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .narrative-box {
+            font-size: 13px;
+            background: rgba(0,0,0,0.25);
+            padding: 8px 15px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-cyan);
+            margin-bottom: 15px;
+            text-align: left;
+            color: rgba(255,255,255,0.85);
+        }
+        .question-box {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* Interactive Elements Container */
+        .interaction-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        /* MCQ Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+        .option-bubble {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 16px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .option-bubble:hover {
+            background: rgba(255,255,255,0.22);
+            border-color: var(--accent-cyan);
+            transform: scale(1.02);
+        }
+
+        /* Numeric/Text Fill-in-the-Blank input styling */
+        .blank-input-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            max-width: 320px;
+        }
+        .blank-field {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.25);
+            border-radius: 16px;
+            padding: 12px 20px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            outline: none;
+        }
+        .blank-field:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+        }
+        /* Numerical On-screen Safe Keypad */
+        .custom-keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .key-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        .key-btn:hover { background: rgba(255,255,255,0.25); }
+        .key-btn:active { background: rgba(255,255,255,0.35); }
+
+        /* Drag / Order / Matching Layout Styles */
+        .drag-list, .match-container {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        .drag-item, .match-box {
+            background: rgba(255, 255, 255, 0.12);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 14px;
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .drag-item.selected, .match-box.selected {
+            background: rgba(6, 182, 212, 0.3);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+        }
+        .match-columns {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            width: 100%;
+        }
+        .match-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Screen Shake and Feedback Overlay Animations */
+        .shake {
+            animation: screenShake 0.4s ease-in-out;
+        }
+        @keyframes screenShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        /* Achievements / Badges View */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .badge-card {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            opacity: 0.35;
+            transition: all 0.3s ease;
+        }
+        .badge-card.earned {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-yellow);
+            box-shadow: 0 4px 12px rgba(250, 204, 21, 0.15);
+        }
+        .badge-icon {
+            font-size: 34px;
+            margin-bottom: 6px;
+        }
+        .badge-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* Victory & Premium Digital Certificate Area */
+        .certificate-container {
+            background: #fff;
+            color: #1e293b;
+            padding: 30px;
+            border-radius: 16px;
+            border: 8px double #0284c7;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin: 20px 0;
+            width: 100%;
+            max-width: 550px;
+            position: relative;
+            text-align: center;
+        }
+        .cert-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 24px;
+            color: #0369a1;
+            margin-bottom: 5px;
+        }
+        .cert-name {
+            font-size: 26px;
+            font-weight: 700;
+            border-bottom: 2px dashed #94a3b8;
+            display: inline-block;
+            padding: 0 15px;
+            margin: 15px 0;
+            color: #0f172a;
+            min-width: 200px;
+            text-align: center;
+            background: transparent;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+            outline: none;
+        }
+        .cert-watermark {
+            position: absolute;
+            bottom: 15px;
+            right: 25px;
+            font-size: 50px;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        /* Particle Canvas System Overlay */
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99;
+            pointer-events: none;
+        }
+
+        /* Modals & Submenus overlays */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+
+        /* General layout responsiveness configuration adjustments */
+        @media(max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .menu-title { font-size: 28px; }
+            .badges-grid { grid-template-columns: repeat(2, 1fr); }
+            .avatar-grid { grid-template-columns: 1fr; }
+            .match-columns { grid-template-columns: 1fr; gap: 12px; }
+        }
+
+        /* Print Override Rules specifically configured for the Automated Certificate print button */
+        @media print {
+            body * { visibility: hidden; }
+            .certificate-container, .certificate-container * { visibility: visible; }
+            .certificate-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: 8px double #0284c7 !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="ocean-bg" id="ambient-ocean"></div>
+
+    <div class="audio-widget" onclick="gameEngine.toggleAudio()">
+        <span id="audio-icon">🔊</span> <span id="audio-text">Bunyi: Aktif</span>
+    </div>
+
+    <div id="loading-screen" class="screen active">
+        <div class="glass-panel">
+            <div style="font-size: 60px;">🐙</div>
+            <h1 class="logo-container">MATH TREASURE ADVENTURE</h1>
+            <p style="color: var(--accent-cyan); font-weight: 600;">Misi Harta Karun Dasar Laut</p>
+            <div class="progress-container">
+                <div id="loading-progress" class="progress-bar"></div>
+            </div>
+            <p id="loading-status" style="margin-top: 10px; font-size: 13px; opacity: 0.8;">Membuka peta lautan kuno...</p>
+        </div>
+    </div>
+
+    <div id="main-menu" class="screen">
+        <div class="glass-panel">
+            <div style="font-size: 55px; animation: floatUp 4s infinite ease-in-out alternate;">👑</div>
+            <h1 class="menu-title">MATH TREASURE<br>ADVENTURE</h1>
+            <p class="menu-subtitle">Misi Harta Karun Dasar Laut (Tahun 6)</p>
+            
+            <div class="menu-buttons">
+                <button class="btn" onclick="gameEngine.navigateTo('avatar-select')">🎮 Mula Mengembara</button>
+                <button class="btn btn-accent" onclick="gameEngine.openModal('how-to-play')">📖 Cara Bermain</button>
+                <button class="btn btn-accent" onclick="gameEngine.openModal('achievements-modal')">🏅 Pencapaian / Badges</button>
+                <button class="btn btn-secondary" onclick="gameEngine.resetGameData()">🔄 Reset Data</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="avatar-select" class="screen">
+        <div class="glass-panel">
+            <h2>PILIH AVATAR PENGEMBARA</h2>
+            <p style="font-size: 13px; color: var(--accent-cyan); margin-bottom: 10px;">Pilih watak bawah air kegemaran anda untuk mengumpul khazanah.</p>
+            
+            <div class="avatar-grid" id="avatar-grid-container">
+                </div>
+
+            <div style="margin-top: 15px;">
+                <button class="btn btn-secondary" onclick="gameEngine.navigateTo('main-menu')">⬅️ Menu Utama</button>
+                <button class="btn" onclick="gameEngine.confirmAvatar()">Seterusnya ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="level-select" class="screen">
+        <div class="map-container">
+            <div class="map-header">
+                <div>
+                    <h2 style="font-family: 'Fredoka'; color: var(--accent-yellow);">PETA PENGEMBARAAN BAWAH LAUT</h2>
+                    <p style="font-size: 13px; opacity: 0.85; text-align: left;">Selesaikan teka-teki zon untuk mara mendekati peti harta karun utama.</p>
+                </div>
+                <div class="stats-badge-container">
+                    <div class="stat-pill"><span style="color: var(--accent-yellow);">🪙</span> <span id="map-coins">0</span></div>
+                    <div class="stat-pill"><span style="color: #fff;">⭐</span> <span id="map-score">0</span></div>
+                </div>
+            </div>
+
+            <div class="zone-grid" id="zone-maps-container">
+                </div>
+
+            <div style="margin-top: 25px; text-align: center;">
+                <button class="btn btn-secondary" onclick="gameEngine.navigateTo('avatar-select')">⬅️ Tukar Avatar</button>
+                <button class="btn btn-accent" onclick="gameEngine.openModal('shop-modal')">🛒 Kedai Avatar (+Ganjaran)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div class="hud-bar">
+            <div class="hud-item">
+                <span id="current-avatar-icon" style="font-size: 22px;">🧑‍🚀</span>
+                <span id="hud-zone-name" style="color: var(--accent-cyan);">Zon</span>
+            </div>
+            <div class="hud-item">
+                <span>Nyawa:</span>
+                <div id="hud-lives-container" style="display: flex; gap: 4px;"></div>
+            </div>
+            <div class="hud-item">
+                <span>Masa:</span> <span id="hud-timer" style="color: var(--accent-yellow);">00</span>s
+            </div>
+            <div class="hud-item">
+                <span>Tahap:</span> <span id="hud-progress-text" style="color: var(--accent-green);">1/10</span>
+            </div>
+            <div class="hud-item">
+                <span>Score:</span> <span id="hud-score">0</span>
+                <span id="hud-combo-tag" class="combo-badge">Combo 0!</span>
+            </div>
+        </div>
+
+        <div class="game-panel" id="game-panel-viewport">
+            <div class="narrative-box" id="hud-narrative-text">
+                Beban misteri dasar laut menanti maklum balas pantas minda anda...
+            </div>
+
+            <div class="question-box" id="game-question-text">
+                Memuatkan soalan cabaran kuiz matematik...
+            </div>
+
+            <div class="interaction-area" id="game-interaction-viewport">
+                </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 15px;">
+                <button class="btn btn-secondary" style="padding: 8px 18px; font-size: 13px;" onclick="gameEngine.confirmSurrender()">🏳️ Keluar ke Peta</button>
+                <button class="btn btn-accent" id="submit-answer-btn" style="padding: 10px 24px; font-size: 15px;" onclick="gameEngine.evaluateUserAnswer()">Hantar Jawapan ✔️</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="victory-screen" class="screen">
+        <div class="glass-panel" style="max-width: 600px;">
+            <div style="font-size: 65px; animation: pulse 1s infinite alternate;">🎁</div>
+            <h1 style="color: var(--accent-yellow); font-size: 32px;">TAHNIAH, HERO LAUTAN!</h1>
+            <p style="margin-bottom: 15px; font-size: 14px;">Anda berjaya mengharungi kesemua cabaran matematik dasar laut dan membuka Peti Harta Karun Purba!</p>
+
+            <div class="certificate-container" id="certificate-print-node">
+                <div class="cert-title">SIJIL PENCAPAIAN DIGITAL</div>
+                <p style="font-size: 13px; font-style: italic; margin-bottom: 5px;">Dengan ini disahkan bahawa pengembara muda:</p>
+                <input type="text" id="cert-student-name" class="cert-name" value="Nama Murid Cemerlang" placeholder="Masukkan Nama Anda Di Sini" oninput="gameEngine.syncCertName(this.value)">
+                <p style="font-size: 14px; line-height: 1.4; font-weight: 600;">Telah menamatkan semua modul penilaian digital harian<br><strong style="color: #0284c7; font-size: 16px;">Math Treasure Adventure: Misi Dasar Laut</strong></p>
+                
+                <div style="margin-top: 15px; display: flex; justify-content: space-around; font-size: 12px; font-weight: bold; border-top: 1px solid #cbd5e1; padding-top: 10px;">
+                    <div>MARKAH AKHIR: <span id="cert-score-value" style="color: #10b981; font-size: 14px;">0</span></div>
+                    <div>TARIKH: <span id="cert-date-value">15/06/2026</span></div>
+                </div>
+                <div class="cert-watermark">🔱</div>
+            </div>
+
+            <div>
+                <button class="btn btn-accent" onclick="window.print()">🖨️ Cetak Sijil Pencapaian</button>
+                <button class="btn" onclick="gameEngine.navigateTo('main-menu')">🏠 Balik Menu Utama</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="how-to-play" class="modal-overlay" onclick="gameEngine.closeModal('how-to-play')">
+        <div class="glass-panel" onclick="event.stopPropagation()">
+            <h2 style="color: var(--accent-yellow); margin-bottom: 15px;">📜 PANDUAN PENGEMBARAAN</h2>
+            <div style="text-align: left; font-size: 14px; line-height: 1.6; max-height: 350px; overflow-y: auto; padding-right: 10px;">
+                <p>1. <strong>Misi Utama:</strong> Teroka 5 kawasan dasar laut berbeza. Setiap kawasan mengandungi 10 cabaran teka-teki Matematik Tahun 6 silibus KSSR.</p>
+                <p style="margin-top: 8px;">2. <strong>Mekanik Cabaran:</strong> Terdapat pelbagai bentuk interaksi (Objektif MCQ, Isi Tempat Kosong melalui papan kekunci digital, Padanan Nilai, Susun Kedudukan Suatu Nilai).</p>
+                <p style="margin-top: 8px;">3. <strong>Sistem Nyawa & Masa:</strong> Anda mempunyai 3 Nyawa bagi setiap cubaan penerokaan zon. Setiap soalan mempunyai pemasa 45 saat!</p>
+                <p style="margin-top: 8px;">4. <strong>Kombo Ganjaran Bonus:</strong> Jawab betul berturut-turut untuk mengaktifkan rentak kombo! Kombo 3x memberi +20 mata bonus. Kombo 5x memberi +50 mata bonus kemahiran minda!</p>
+                <p style="margin-top: 8px;">5. <strong>Kedai & Sijil:</strong> Kumpul syiling bagi setiap kemenangan zon untuk membeli Avatar Eksklusif berprestij tinggi di Kedai Khazanah.</p>
+            </div>
+            <button class="btn btn-secondary" style="margin-top: 20px;" onclick="gameEngine.closeModal('how-to-play')">Tutup Panduan ❌</button>
+        </div>
+    </div>
+
+    <div id="achievements-modal" class="modal-overlay" onclick="gameEngine.closeModal('achievements-modal')">
+        <div class="glass-panel" onclick="event.stopPropagation()">
+            <h2 style="color: var(--accent-cyan); margin-bottom: 10px;">🏅 LENCANA KEHORMATAN</h2>
+            <p style="font-size: 13px; opacity: 0.85;">Selesaikan cabaran zon khusus secara lengkap untuk mengaktifkan lencana penguasaan pintar.</p>
+            
+            <div class="badges-grid" id="badges-modal-grid">
+                </div>
+
+            <button class="btn btn-secondary" onclick="gameEngine.closeModal('achievements-modal')">Tutup Pencapaian ❌</button>
+        </div>
+    </div>
+
+    <div id="shop-modal" class="modal-overlay" onclick="gameEngine.closeModal('shop-modal')">
+        <div class="glass-panel" onclick="event.stopPropagation()">
+            <h2 style="color: var(--accent-yellow); margin-bottom: 5px;">🛒 KEDAI REKA BENTUK AVATAR</h2>
+            <p style="font-size: 13px; margin-bottom: 15px;">Gunakan syiling emas ganjaran pengembaraan anda untuk membuka watak pakar lautan premium.</p>
+            
+            <div class="stat-pill" style="width: fit-content; margin: 0 auto 15px auto;">
+                <span>Emas Anda: 🪙</span> <span id="shop-coins-balance">0</span>
+            </div>
+
+            <div class="avatar-grid" id="shop-grid-container" style="max-height: 280px; overflow-y: auto;">
+                </div>
+
+            <button class="btn btn-secondary" onclick="gameEngine.closeModal('shop-modal')">Keluar Kedai ❌</button>
+        </div>
+    </div>
+
+
+    <script>
+        // Database of raw 50 items mapped into dynamic structures
+        const QUESTION_DATABASE = [{"id": 1, "zone": 1, "type": "mcq", "question": "Hitung jumlah bagi 1 1/2 + 2/3. Berikan jawapan dalam pecahan bercampur.", "options": ["2 1/6", "2 1/3", "1 5/6", "2 5/6"], "answer": "2 1/6"}, {"id": 2, "zone": 1, "type": "mcq", "question": "Berapakah hasil darab bagi 3/4 x 2/5?", "options": ["3/10", "5/20", "6/15", "1/2"], "answer": "3/10"}, {"id": 3, "zone": 1, "type": "blank", "question": "Selesaikan: 3 - 1 2/5. Tuliskan jawapan dalam bentuk perpuluhan.", "answer": "1.6"}, {"id": 4, "zone": 1, "type": "mcq", "question": "Cari nilai bagi 4/7 daripada 210 buah buku.", "options": ["120", "140", "90", "160"], "answer": "120"}, {"id": 5, "zone": 1, "type": "match", "question": "Padankan pecahan berikut kepada nilai yang betul.", "pairs": {"1/4": "0.25", "1/2": "0.5", "3/4": "0.75", "1/5": "0.2"}}, {"id": 6, "zone": 1, "type": "mcq", "question": "Bahagikan 4/5 dengan 2. Apakah jawapannya?", "options": ["2/5", "4/10", "8/5", "1/5"], "answer": "2/5"}, {"id": 7, "zone": 1, "type": "blank", "question": "Sebuah bakul mengandungi 60 biji mangga. 1/3 daripadanya telah rosak. Berapakah bilangan mangga yang elok?", "answer": "40"}, {"id": 8, "zone": 1, "type": "drag", "question": "Susun pecahan berikut mengikut tertib menaik.", "items": ["9/10", "1/2", "3/5", "1/4"], "answer": ["1/4", "1/2", "3/5", "9/10"]}, {"id": 9, "zone": 1, "type": "mcq", "question": "Tukarkan 2 3/8 kepada nombor perpuluhan.", "options": ["2.375", "2.38", "2.125", "2.625"], "answer": "2.375"}, {"id": 10, "zone": 1, "type": "blank", "question": "Ibu ada 5 kg tepung. Dia menggunakan 2 1/2 kg untuk membuat kek. Berapakah baki tepung dalam kg? (Tulis dalam perpuluhan)", "answer": "2.5"}, {"id": 11, "zone": 2, "type": "mcq", "question": "Selesaikan: 4.52 + 12.8 - 3.145 =", "options": ["14.175", "14.225", "13.985", "15.125"], "answer": "14.175"}, {"id": 12, "zone": 2, "type": "blank", "question": "Hitung hasil darab bagi 0.15 dan 6.", "answer": "0.9"}, {"id": 13, "zone": 2, "type": "mcq", "question": "Bahagikan 14.4 dengan 1.2.", "options": ["12", "1.2", "0.12", "120"], "answer": "12"}, {"id": 14, "zone": 2, "type": "blank", "question": "Bundarkan 5.678 kepada dua tempat perpuluhan.", "answer": "5.68"}, {"id": 15, "zone": 2, "type": "match", "question": "Padankan operasi perpuluhan dengan nilai yang tepat.", "pairs": {"0.2 x 0.3": "0.06", "1.5 + 2.3": "3.8", "5.0 - 0.25": "4.75", "10 / 4": "2.5"}}, {"id": 16, "zone": 2, "type": "mcq", "question": "Sebuah botol mengandungi 1.75 liter jus. Kamelia minum 0.4 liter jus itu. Berapakah baki jus yang tinggal?", "options": ["1.35 liter", "1.3 liter", "1.45 liter", "1.25 liter"], "answer": "1.35 liter"}, {"id": 17, "zone": 2, "type": "drag", "question": "Susun nombor perpuluhan berikut mengikut tertib menurun.", "items": ["0.45", "0.09", "0.5", "0.405"], "answer": ["0.5", "0.45", "0.405", "0.09"]}, {"id": 18, "zone": 2, "type": "mcq", "question": "Apakah nilai tempat bagi digit 7 dalam nombor 43.275?", "options": ["Perseratus", "Persepuluh", "Perseribu", "Sa"], "answer": "Perseratus"}, {"id": 19, "zone": 2, "type": "blank", "question": "Hitung: 100 x 0.065 =", "answer": "6.5"}, {"id": 20, "zone": 2, "type": "mcq", "question": "Ketinggian Ammar ialah 1.45 m. Menara pasir yang dibinanya adalah 0.38 m lebih rendah daripada ketinggiannya. Berapakah tinggi menara pasir itu?", "options": ["1.07 m", "1.13 m", "1.83 m", "1.03 m"], "answer": "1.07 m"}, {"id": 21, "zone": 3, "type": "mcq", "question": "Tukarkan pecahan 4/5 kepada peratus.", "options": ["80%", "40%", "60%", "85%"], "answer": "80%"}, {"id": 22, "zone": 3, "type": "blank", "question": "Hitung 25% daripada RM120.", "answer": "30"}, {"id": 23, "zone": 3, "type": "mcq", "question": "Sebuah kedai memberi diskaun sebanyak 15% untuk sepasang kasut yang berharga RM80. Berapakah nilai diskaun tersebut?", "options": ["RM12", "RM15", "RM10", "RM20"], "answer": "RM12"}, {"id": 24, "zone": 3, "type": "blank", "question": "Di dalam sebuah kelas, 18 daripada 40 orang murid adalah lelaki. Berapakah peratusan murid lelaki?", "answer": "45"}, {"id": 25, "zone": 3, "type": "match", "question": "Padankan pecahan/perpuluhan berikut dengan peratusan yang sepadan.", "pairs": {"0.5": "50%", "3/10": "30%", "0.07": "7%", "1 1/4": "125%"}}, {"id": 26, "zone": 3, "type": "mcq", "question": "Harga sebuah komputer mini ialah RM600. Selepas setahun, harganya meningkat sebanyak 8%. Berapakah harga baharu komputer itu?", "options": ["RM648", "RM608", "RM680", "RM700"], "answer": "RM648"}, {"id": 27, "zone": 3, "type": "drag", "question": "Susun nilai peratusan berikut mengikut nilai terkecil ke terbesar.", "items": ["120%", "15%", "8%", "85%"], "answer": ["8%", "15%", "85%", "120%"]}, {"id": 32, "zone": 3, "type": "mcq", "question": "Gaji bulanan Encik Raju ialah RM3,000. Dia menyimpan 12% daripada gajinya setiap bulan. Berapakah wang simpanannya sebulan?", "options": ["RM360", "RM300", "RM120", "RM420"], "answer": "RM360"}, {"id": 29, "zone": 3, "type": "blank", "question": "Sebuah kamus berharga RM50 dibeli dengan harga RM40 selepas potongan harga. Berapakah peratus diskaun yang diberikan?", "answer": "20"}, {"id": 30, "zone": 3, "type": "mcq", "question": "80% daripada peserta larian maraton berjaya menamatkan larian. Jika terdapat 500 orang peserta kesemuanya, berapakah bilangan peserta yang GAGAL menamatkan larian?", "options": ["100", "400", "50", "150"], "answer": "100"}, {"id": 31, "zone": 4, "type": "mcq", "question": "RM12,500 + RM3,450.80 - RM890.50 =", "options": ["RM15,060.30", "RM15,120.30", "RM14,960.30", "RM16,000.00"], "answer": "RM15,060.30"}, {"id": 33, "zone": 4, "type": "blank", "question": "Faris melabur RM5,000 dalam skim simpanan dengan kadar faedah mudah 3% setahun. Berapakah jumlah faedah yang diterimanya selepas 1 tahun?", "answer": "150"}, {"id": 34, "zone": 4, "type": "mcq", "question": "Antara berikut, yang manakah merupakan contoh LIABILITI bagi sebuah keluarga?", "options": ["Pinjaman perumahan", "Wang simpanan tetap", "Saham syarikat", "Hartanah sewaan"], "answer": "Pinjaman perumahan"}, {"id": 35, "zone": 4, "type": "match", "question": "Padankan istilah kewangan berikut dengan maksudnya yang betul.", "pairs": {"Aset": "Harta kepunyaan", "Liabiliti": "Tanggungan hutang", "Untung": "Harga jual > kos", "Rugi": "Harga kos > jual"}}, {"id": 36, "zone": 4, "type": "mcq", "question": "Harga kos sebuah telefon pintar ialah RM800. Kedai itu menjualnya dengan harga RM1,050. Berapakah keuntungan yang diperoleh?", "options": ["RM250", "RM150", "RM300", "RM200"], "answer": "RM250"}, {"id": 37, "zone": 4, "type": "blank", "question": "Siti membeli 3 helai tudung dengan jumlah bayaran RM75. Berapakah kos bagi sehelai tudung?", "answer": "25"}, {"id": 38, "zone": 4, "type": "drag", "question": "Susun aliran tunai perniagaan berikut daripada nilai keuntungan bersih tertinggi ke terendah.", "items": ["+RM500", "-RM120", "+RM1200", "RM0"], "answer": ["+RM1200", "+RM500", "RM0", "-RM120"]}, {"id": 39, "zone": 4, "type": "mcq", "question": "Apakah maksud 'Pelaburan'?", "options": ["Langkah mengeluarkan modal untuk mendapat keuntungan", "Wang yang digunakan untuk berbelanja harian", "Hutang yang perlu dibayar segera", "Simpanan kecemasan di dalam tabung rumah"], "answer": "Langkah mengeluarkan modal untuk mendapat keuntungan"}, {"id": 40, "zone": 4, "type": "blank", "question": "Sebuah televisyen berharga RM2,400 boleh dibeli secara ansuran selama 12 bulan tanpa faedah. Berapakah bayaran bulanan yang perlu dibayar?", "answer": "200"}, {"id": 41, "zone": 5, "type": "mcq", "question": "Tukarkan Jam 2145 kepada sistem masa 12 jam.", "options": ["9:45 p.m.", "9:45 a.m.", "11:45 p.m.", "8:45 p.m."], "answer": "9:45 p.m."}, {"id": 42, "zone": 5, "type": "blank", "question": "Sebuah bas bertolak dari Kuala Lumpur pada jam 0830 dan tiba di Johor Bahru pada jam 1315. Berapakah tempoh perjalanan bas tersebut dalam minit?", "answer": "285"}, {"id": 43, "zone": 5, "type": "mcq", "question": "Kuala Lumpur terletak di zon masa UTC+8 manakala London berada di UTC+0. Jika waktu di London ialah 2:00 a.m., pukul berapakah waktu di Kuala Lumpur?", "options": ["10:00 a.m.", "10:00 p.m.", "6:00 a.m.", "4:00 p.m."], "answer": "10:00 a.m."}, {"id": 44, "zone": 5, "type": "blank", "question": "Hitung: 3 dekad 4 tahun + 2 dekad 8 tahun = _____ tahun.", "answer": "62"}, {"id": 45, "zone": 5, "type": "match", "question": "Padankan unit masa berikut dengan penukaran yang betul.", "pairs": {"1 abad": "100 tahun", "1 dekad": "10 tahun", "2 jam": "120 minit", "1 hari": "24 jam"}}, {"id": 46, "zone": 5, "type": "mcq", "question": "Umur bangunan bersejarah A ialah 2 abad 5 tahun. Umur bangunan B pula ialah 185 tahun. Berapakah beza umur antara kedua-dua bangunan itu?", "options": ["20 tahun", "15 tahun", "25 tahun", "30 tahun"], "answer": "20 tahun"}, {"id": 47, "zone": 5, "type": "drag", "question": "Susun tempoh masa berikut mengikut urutan terpendek hingga terpanjang.", "items": ["150 minit", "2 jam", "0.5 hari", "3600 saat"], "answer": ["3600 saat", "2 jam", "150 minit", "0.5 hari"]}, {"id": 48, "zone": 5, "type": "mcq", "question": "Sufian memulakan latihan sukan pada jam 1630. Dia berlatih selama 1 jam 45 minit. Pukul berapakah dia menamatkan latihannya?", "options": ["Jam 1815", "Jam 1745", "Jam 1830", "Jam 1715"], "answer": "Jam 1815"}, {"id": 49, "zone": 5, "type": "blank", "question": "Tahun Lompat berlaku setiap 4 tahun sekali. Berapakah bilangan hari dalam satu Tahun Lompat?", "answer": "366"}, {"id": 50, "zone": 5, "type": "mcq", "question": "Projek pembinaan sebuah jambatan mengambil masa selama 24 bulan untuk siap sepenuhnya. Berapakah tempoh masa tersebut dalam tahun?", "options": ["2 tahun", "1.5 tahun", "3 tahun", "2.5 tahun"], "answer": "2 tahun"}];
+
+        // Sound Synthesis Sub-Engine using native Web Audio API (Guarantees absolute 100% internet-free offline performance)
+        class AudioSynthEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playTone(freq, type, duration, vol=0.2) {
+                if (this.muted) return;
+                this.init();
+                try {
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.00001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch(e) { console.log("Audio contexts active status blocked by user interaction gesture context rules yet."); }
+            }
+            click() { this.playTone(600, 'sine', 0.08, 0.15); }
+            correct() {
+                this.playTone(523.25, 'triangle', 0.15, 0.25); // C5
+                setTimeout(() => this.playTone(659.25, 'triangle', 0.25, 0.25), 100); // E5
+            }
+            wrong() {
+                this.playTone(180, 'sawtooth', 0.3, 0.3);
+            }
+            victory() {
+                let notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+                notes.forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 'sine', 0.2, 0.2), i * 120);
+                });
+            }
+        }
+
+        // Main State Engine Management Class
+        class MathTreasureGame {
+            constructor() {
+                this.audio = new AudioSynthEngine();
+                this.questions = QUESTION_DATABASE;
+                
+                // Default initial profile layout configurations values
+                this.state = {
+                    score: 0,
+                    coins: 0,
+                    selectedAvatar: 'p1',
+                    unlockedZones: [1], // Zone 1 always unlocked
+                    ownedAvatars: ['p1', 'p2'], // Initial characters free to choose
+                    earnedBadges: [],
+                    studentName: 'Nama Murid Cemerlang'
+                };
+
+                // Avatars Static configuration reference details maps
+                this.avatarsRegistry = {
+                    'p1': { id: 'p1', name: 'Pengembara Laut', icon: '🧑‍🚀', cost: 0 },
+                    'p2': { id: 'p2', name: 'Penyelam Muda', icon: '🤿', cost: 0 },
+                    'p3': { id: 'p3', name: 'Kapten Harta Karun', icon: '🏴‍☠️', cost: 150 },
+                    'p4': { id: 'p4', name: 'Saintis Laut', icon: '🔬', cost: 300 }
+                };
+
+                // Zones configuration dictionary
+                this.zonesRegistry = {
+                    1: { id: 1, name: 'Pulau Pecahan', icon: '🧩', desc: 'Selesaikan teka-teki pecahan bercampur dasar laut.', badge: 'Raja Pecahan', badgeIcon: '🥇' },
+                    2: { id: 2, name: 'Teluk Perpuluhan', icon: '🐚', desc: 'Kira ketepatan perpuluhan di cerun terumbu karang.', badge: 'Hero Perpuluhan', badgeIcon: '🥈' },
+                    3: { id: 3, name: 'Gua Peratus', icon: '💎', desc: 'Buka peti berkunci emas bertatahkan nilai peratusan.', badge: 'Master Peratus', badgeIcon: '💎' },
+                    4: { id: 4, name: 'Bandar Wang', icon: '🏛️', desc: 'Urus khazanah, untung rugi dan pelaburan maritim.', badge: 'Pemburu Harta Karun', badgeIcon: '👑' },
+                    5: { id: 5, name: 'Menara Masa', icon: '⏳', desc: 'Laraskan pemasa zon waktu kuno dasar laut tergelap.', badge: 'Pakar Masa', badgeIcon: '⏰' }
+                };
+
+                // Active Session State Trackers variables handles
+                this.activeZone = null;
+                this.activeQuestionsQueue = [];
+                this.currentQuestionIndex = 0;
+                this.currentLives = 3;
+                this.countdownTimer = null;
+                this.timeLeft = 45;
+                this.currentCombo = 0;
+
+                // Drag/Match temporary values state selection buffers
+                this.dragBuffer = [];
+                this.matchSelectedLeft = null;
+                this.matchSelectedRight = null;
+                this.matchUserPairs = {};
+            }
+
+            init() {
+                this.loadFromLocalStorage();
+                this.generateBackgroundBubbles();
+                this.runLoadingSequence();
+                this.renderAvatarGrid();
+                this.renderShopGrid();
+                this.renderBadgesGrid();
+                this.renderZoneMaps();
+                this.updateUIStatsWidgets();
+                
+                // Initialize Certificate automated systemic default dates format updates string value
+                document.getElementById('cert-date-value').innerText = new Date().toLocaleDateString('ms-MY');
+            }
+
+            runLoadingSequence() {
+                let bar = document.getElementById('loading-progress');
+                let status = document.getElementById('loading-status');
+                let width = 0;
+                let phrases = [
+                    'Membuka peta lautan kuno...',
+                    'Menggilap mutiara kebijaksanaan pecahan...',
+                    'Mengisi tangki oksigen peratusan...',
+                    'Menyelam ke gerbang kota khazanah matematik...'
+                ];
+                
+                let interval = setInterval(() => {
+                    width += 2.5;
+                    bar.style.width = width + '%';
+                    if (width % 25 === 0 && phrases[(width/25)-1]) {
+                        status.innerText = phrases[(width/25)-1];
+                    }
+                    if (width >= 100) {
+                        clearInterval(interval);
+                        this.navigateTo('main-menu');
+                    }
+                }, 40);
+            }
+
+            generateBackgroundBubbles() {
+                const bg = document.getElementById('ambient-ocean');
+                for (let i = 0; i < 15; i++) {
+                    let bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    let size = Math.random() * 30 + 15;
+                    bubble.style.width = size + 'px';
+                    bubble.style.height = size + 'px';
+                    bubble.style.left = Math.random() * 100 + '%';
+                    bubble.style.animationDelay = Math.random() * 8 + 's';
+                    bubble.style.animationDuration = Math.random() * 6 + 8 + 's';
+                    bg.appendChild(bubble);
+                }
+            }
+
+            navigateTo(screenId) {
+                this.audio.click();
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                const target = document.getElementById(screenId);
+                if (target) target.classList.add('active');
+            }
+
+            openModal(modalId) {
+                this.audio.click();
+                document.getElementById(modalId).classList.add('active');
+            }
+
+            closeModal(modalId) {
+                this.audio.click();
+                document.getElementById(modalId).classList.remove('active');
+            }
+
+            // Universal LocalStorage Persistence synchronization operations
+            saveToLocalStorage() {
+                localStorage.setItem('math_treasure_adventure_save_v2026', JSON.stringify(this.state));
+            }
+
+            loadFromLocalStorage() {
+                let saved = localStorage.getItem('math_treasure_adventure_save_v2026');
+                if (saved) {
+                    try {
+                        let parsed = JSON.parse(saved);
+                        this.state = { ...this.state, ...parsed };
+                    } catch(e) { console.log("Local storage fallback default reload reset triggered."); }
+                }
+            }
+
+            resetGameData() {
+                if (confirm("Adakah anda pasti mahu memadamkan semua rekod pencapaian, syiling dan markah?")) {
+                    localStorage.removeItem('math_treasure_adventure_save_v2026');
+                    window.location.reload();
+                }
+            }
+
+            updateUIStatsWidgets() {
+                document.getElementById('map-coins').innerText = this.state.coins;
+                document.getElementById('shop-coins-balance').innerText = this.state.coins;
+                document.getElementById('map-score').innerText = this.state.score;
+                document.getElementById('hud-score').innerText = this.state.score;
+                document.getElementById('cert-score-value').innerText = this.state.score;
+            }
+
+            // Render Dynamic UI components maps lists nodes loops handles logic
+            renderAvatarGrid() {
+                const container = document.getElementById('avatar-grid-container');
+                container.innerHTML = '';
+                Object.values(this.avatarsRegistry).forEach(av => {
+                    let isOwned = this.state.ownedAvatars.includes(av.id);
+                    if (!isOwned) return; // Only display owned ones inside active choice selectors grid panel
+                    
+                    let card = document.createElement('div');
+                    card.className = `avatar-card ${this.state.selectedAvatar === av.id ? 'selected' : ''}`;
+                    card.onclick = () => {
+                        this.state.selectedAvatar = av.id;
+                        this.audio.click();
+                        this.renderAvatarGrid();
+                        this.saveToLocalStorage();
+                    };
+                    card.innerHTML = `
+                        <div class="avatar-img">${av.icon}</div>
+                        <div class="avatar-name">${av.name}</div>
+                        <div class="avatar-status">Sedia Diperintah</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            confirmAvatar() {
+                document.getElementById('current-avatar-icon').innerText = this.avatarsRegistry[this.state.selectedAvatar].icon;
+                this.navigateTo('level-select');
+            }
+
+            renderShopGrid() {
+                const container = document.getElementById('shop-grid-container');
+                container.innerHTML = '';
+                Object.values(this.avatarsRegistry).forEach(av => {
+                    let isOwned = this.state.ownedAvatars.includes(av.id);
+                    let card = document.createElement('div');
+                    card.className = `avatar-card ${isOwned ? 'selected' : ''}`;
+                    
+                    if (isOwned) {
+                        card.innerHTML = `
+                            <div class="avatar-img">${av.icon}</div>
+                            <div class="avatar-name">${av.name}</div>
+                            <div class="avatar-status" style="color:var(--accent-green)">Milik Anda ✔️</div>
+                        `;
+                    } else {
+                        card.onclick = () => this.purchaseAvatar(av.id, av.cost);
+                        card.innerHTML = `
+                            <div class="avatar-img" style="filter: grayscale(80%);">${av.icon}</div>
+                            <div class="avatar-name">${av.name}</div>
+                            <div class="avatar-status" style="background:var(--accent-yellow); color:#1e293b; font-weight:700;">🪙 ${av.cost}</div>
+                        `;
+                    }
+                    container.appendChild(card);
+                });
+            }
+
+            purchaseAvatar(avatarId, cost) {
+                if (this.state.coins >= cost) {
+                    this.state.coins -= cost;
+                    this.state.ownedAvatars.push(avatarId);
+                    this.audio.victory();
+                    alert("Berjaya membeli avatar baharu! Watak ini kini boleh dipilih di menu pengembara.");
+                    this.saveToLocalStorage();
+                    this.updateUIStatsWidgets();
+                    this.renderShopGrid();
+                    this.renderAvatarGrid();
+                } else {
+                    this.audio.wrong();
+                    alert("Syiling emas ganjaran anda belum mencukupi! Teruskan menjawab tugasan matematik untuk mengumpul lebih banyak emas bawah air.");
+                }
+            }
+
+            renderBadgesGrid() {
+                const container = document.getElementById('badges-modal-grid');
+                container.innerHTML = '';
+                Object.values(this.zonesRegistry).forEach(z => {
+                    let earned = this.state.earnedBadges.includes(z.badge);
+                    let card = document.createElement('div');
+                    card.className = `badge-card ${earned ? 'earned' : ''}`;
+                    card.innerHTML = `
+                        <div class="badge-icon">${z.badgeIcon}</div>
+                        <div class="badge-title">${z.badge}</div>
+                        <div style="font-size:10px; opacity:0.75; margin-top:4px;">${earned ? 'Selesai Dikuasai' : 'Terkunci'}</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            renderZoneMaps() {
+                const container = document.getElementById('zone-maps-container');
+                container.innerHTML = '';
+                Object.values(this.zonesRegistry).forEach(z => {
+                    let isUnlocked = this.state.unlockedZones.includes(z.id);
+                    let isBadgeEarned = this.state.earnedBadges.includes(z.badge);
+                    
+                    let row = document.createElement('div');
+                    row.className = `zone-row ${isUnlocked ? '' : 'locked'}`;
+                    if (isUnlocked) {
+                        row.onclick = () => this.startZoneGameplay(z.id);
+                    }
+                    
+                    row.innerHTML = `
+                        <div class="zone-info">
+                            <div class="zone-icon">${isUnlocked ? z.icon : '🔒'}</div>
+                            <div>
+                                <div class="zone-title">${z.name} ${isBadgeEarned ? '👑' : ''}</div>
+                                <div class="zone-desc">${z.desc}</div>
+                            </div>
+                        </div>
+                        <div class="zone-meta">
+                            ${isUnlocked ? `<span style="color:var(--accent-green)">Sedia Teroka 🧭</span>` : `<span style="color:var(--accent-red)">Tahap Terkunci</span>`}
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+            }
+
+            // CORE GAMEPLAY CORE ACTION METHODS
+            startZoneGameplay(zoneId) {
+                this.activeZone = this.zonesRegistry[zoneId];
+                // Filter all questions mapping to this selected active sub-zone region array layout configurations
+                this.activeQuestionsQueue = this.questions.filter(q => q.zone === parseInt(zoneId));
+                
+                // Shuffle array questions to make each gaming layout retry look custom and highly non-monotonic
+                this.activeQuestionsQueue.sort(() => Math.random() - 0.5);
+                
+                this.currentQuestionIndex = 0;
+                this.currentLives = 3;
+                this.currentCombo = 0;
+                
+                this.updateHUDBarWidget();
+                this.navigateTo('game-screen');
+                this.loadActiveQuestionIndices();
+            }
+
+            updateHUDBarWidget() {
+                document.getElementById('hud-zone-name').innerText = this.activeZone.name;
+                document.getElementById('hud-progress-text').innerText = `${this.currentQuestionIndex + 1}/${this.activeQuestionsQueue.length}`;
+                
+                // Render heart elements indicators icons
+                const hearts = document.getElementById('hud-lives-container');
+                hearts.innerHTML = '';
+                for (let i = 0; i < 3; i++) {
+                    let heart = document.createElement('span');
+                    heart.className = 'heart-icon';
+                    heart.innerText = i < this.currentLives ? '❤️' : '🖤';
+                    hearts.appendChild(heart);
+                }
+
+                // Handle dynamic display updates tags elements
+                let comboTag = document.getElementById('hud-combo-tag');
+                if (this.currentCombo >= 3) {
+                    comboTag.innerText = `Combo ${this.currentCombo}x 🔥`;
+                    comboTag.style.display = 'inline-block';
+                } else {
+                    comboTag.style.display = 'none';
+                }
+                this.updateUIStatsWidgets();
+            }
+
+            loadActiveQuestionIndices() {
+                if (this.currentQuestionIndex >= this.activeQuestionsQueue.length) {
+                    this.handleZoneSuccessCompletionClearance();
+                    return;
+                }
+
+                clearInterval(this.countdownTimer);
+                this.timeLeft = 45;
+                document.getElementById('hud-timer').innerText = this.timeLeft;
+                this.startQuestionCountdownTimer();
+
+                // Clear structural old buffer arrays elements records
+                this.dragBuffer = [];
+                this.matchSelectedLeft = null;
+                this.matchSelectedRight = null;
+                this.matchUserPairs = {};
+
+                let qData = this.activeQuestionsQueue[this.currentQuestionIndex];
+                
+                // Narrative Escape-Room light background text context strings generator injections
+                let stories = [
+                    "Isyarat kuno pada dinding batu terumbu karang menuntut jawapan anda.",
+                    "Pintu gerbang dasar laut bergegar, selesaikan teka-teki ini segera!",
+                    "Arus laut deras mengalir membawa serpihan artifak berkunci teka-teki.",
+                    "Satu makhluk laut bersisik emas berenang melintasi kapsul anda sambil memberi cabaran ini."
+                ];
+                document.getElementById('hud-narrative-text').innerText = stories[this.currentQuestionIndex % stories.length];
+                document.getElementById('game-question-text').innerText = qData.question;
+
+                // Dynamically route and construct interface layouts matching distinct core interaction types rules structures
+                const viewport = document.getElementById('game-interaction-viewport');
+                viewport.innerHTML = '';
+
+                // Enable/Disable submit button status layout states context configurations based on interaction styles rules
+                let submitBtn = document.getElementById('submit-answer-btn');
+                submitBtn.style.display = 'inline-flex'; // Default visible
+
+                if (qData.type === 'mcq') {
+                    submitBtn.style.display = 'none'; // Instant triggers click on bubble selection option directly
+                    let grid = document.createElement('div');
+                    grid.className = 'options-grid';
+                    qData.options.forEach(opt => {
+                        let bubble = document.createElement('div');
+                        bubble.className = 'option-bubble';
+                        bubble.innerText = opt;
+                        bubble.onclick = () => this.processDirectAnswerEvaluation(opt);
+                        grid.appendChild(bubble);
+                    });
+                    viewport.appendChild(grid);
+                } 
+                else if (qData.type === 'blank') {
+                    let wrap = document.createElement('div');
+                    wrap.className = 'blank-input-wrapper';
+                    
+                    let field = document.createElement('input');
+                    field.type = 'text';
+                    field.id = 'blank-user-field';
+                    field.className = 'blank-field';
+                    field.placeholder = 'Jawapan...';
+                    field.readOnly = true; // Use premium secure custom keypad injection safe against mobile platform keyboard popups glitch loops
+                    
+                    let keypad = document.createElement('div');
+                    keypad.className = 'custom-keypad';
+                    ['1','2','3','4','5','6','7','8','9','0','.',' padam '].forEach(k => {
+                        let btn = document.createElement('button');
+                        btn.className = 'key-btn';
+                        btn.innerText = k;
+                        btn.onclick = () => {
+                            this.audio.click();
+                            if (k === ' padam ') {
+                                field.value = field.value.slice(0, -1);
+                            } else {
+                                field.value += k;
+                            }
+                        };
+                        keypad.appendChild(btn);
+                    });
+                    
+                    wrap.appendChild(field);
+                    wrap.appendChild(keypad);
+                    viewport.appendChild(wrap);
+                }
+                else if (qData.type === 'drag') {
+                    let desc = document.createElement('p');
+                    desc.style.cssText = 'font-size:12px; margin-bottom:10px; color:var(--accent-cyan); font-weight:600;';
+                    desc.innerText = 'Klik item mengikut urutan kedudukan tertib yang betul dari kiri ke kanan:';
+                    viewport.appendChild(desc);
+
+                    let listContainer = document.createElement('div');
+                    listContainer.className = 'drag-list';
+                    
+                    // Shuffle temporary items reference
+                    let shuffledItems = [...qData.items].sort(() => Math.random() - 0.5);
+                    shuffledItems.forEach(item => {
+                        let node = document.createElement('div');
+                        node.className = 'drag-item';
+                        node.innerText = item;
+                        node.onclick = () => {
+                            this.audio.click();
+                            if (this.dragBuffer.includes(item)) {
+                                this.dragBuffer = this.dragBuffer.filter(i => i !== item);
+                                node.classList.remove('selected');
+                            } else {
+                                this.dragBuffer.push(item);
+                                node.classList.add('selected');
+                            }
+                            // Show active order visually within the box elements labels pointers text indicators loops
+                            this.renderDragOrderLabelsVisualFeedback();
+                        };
+                        listContainer.appendChild(node);
+                    });
+                    viewport.appendChild(listContainer);
+                }
+                else if (qData.type === 'match') {
+                    let desc = document.createElement('p');
+                    desc.style.cssText = 'font-size:12px; margin-bottom:10px; color:var(--accent-cyan); font-weight:600;';
+                    desc.innerText = 'Klik satu item Kiri, kemudian klik satu item Kanan yang sepadan nilainya:';
+                    viewport.appendChild(desc);
+
+                    let colsWrap = document.createElement('div');
+                    colsWrap.className = 'match-columns';
+
+                    let leftCol = document.createElement('div');
+                    leftCol.className = 'match-col';
+                    let leftItems = Object.keys(qData.pairs).sort(() => Math.random() - 0.5);
+                    leftItems.forEach(lKey => {
+                        let lBox = document.createElement('div');
+                        lBox.className = 'match-box left-box';
+                        lBox.dataset.val = lKey;
+                        lBox.innerText = lKey;
+                        lBox.onclick = () => {
+                            this.audio.click();
+                            document.querySelectorAll('.left-box').forEach(b => b.classList.remove('selected'));
+                            lBox.classList.add('selected');
+                            this.matchSelectedLeft = lKey;
+                            this.evaluateMatchSelectionPairingAction();
+                        };
+                        leftCol.appendChild(lBox);
+                    });
+
+                    let rightCol = document.createElement('div');
+                    rightCol.className = 'match-col';
+                    let rightItems = Object.values(qData.pairs).sort(() => Math.random() - 0.5);
+                    rightItems.forEach(rVal => {
+                        let rBox = document.createElement('div');
+                        rBox.className = 'match-box right-box';
+                        rBox.dataset.val = rVal;
+                        rBox.innerText = rVal;
+                        rBox.onclick = () => {
+                            this.audio.click();
+                            document.querySelectorAll('.right-box').forEach(b => b.classList.remove('selected'));
+                            rBox.classList.add('selected');
+                            this.matchSelectedRight = rVal;
+                            this.evaluateMatchSelectionPairingAction();
+                        };
+                        rightCol.appendChild(rBox);
+                    });
+
+                    colsWrap.appendChild(leftCol);
+                    colsWrap.appendChild(rightCol);
+                    viewport.appendChild(colsWrap);
+
+                    let feedbackBox = document.createElement('div');
+                    feedbackBox.id = 'match-pairs-feedback-summary';
+                    feedbackBox.style.cssText = 'margin-top:15px; font-size:12px; color:var(--accent-green); line-height:1.4;';
+                    viewport.appendChild(feedbackBox);
+                }
+
+                this.updateHUDBarWidget();
+            }
+
+            startQuestionCountdownTimer() {
+                this.countdownTimer = setInterval(() => {
+                    this.timeLeft--;
+                    document.getElementById('hud-timer').innerText = this.timeLeft;
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.countdownTimer);
+                        this.handleWrongAnswerFeedbackLoop(true); // Trigger timeout penalty action loop sequence
+                    }
+                }, 1000);
+            }
+
+            renderDragOrderLabelsVisualFeedback() {
+                // Clear any past trailing visual order text counters badges
+                document.querySelectorAll('.drag-item').forEach(node => {
+                    let baseText = node.innerText.split(' [')[0];
+                    node.innerText = baseText;
+                    let idx = this.dragBuffer.indexOf(baseText);
+                    if (idx !== -1) {
+                        node.innerText = `${baseText} [Pilihan #${idx + 1}]`;
+                    }
+                });
+            }
+
+            evaluateMatchSelectionPairingAction() {
+                if (this.matchSelectedLeft && this.matchSelectedRight) {
+                    this.matchUserPairs[this.matchSelectedLeft] = this.matchSelectedRight;
+                    
+                    // Display current matching combinations logs inside feedback summary block panel UI text area elements
+                    let summaryNode = document.getElementById('match-pairs-feedback-summary');
+                    summaryNode.innerHTML = '<strong>Padanan yang dipilih sementara:</strong><br>';
+                    Object.entries(this.matchUserPairs).forEach(([k,v]) => {
+                        summaryNode.innerHTML += `🔹 ${k} ➜ ${v}<br>`;
+                    });
+
+                    // Clear selections states elements borders highlights classes trackers variables
+                    this.matchSelectedLeft = null;
+                    this.matchSelectedRight = null;
+                    document.querySelectorAll('.match-box').forEach(b => b.classList.remove('selected'));
+                }
+            }
+
+            // Route standard user interface actions validations button clicks
+            evaluateUserAnswer() {
+                let qData = this.activeQuestionsQueue[this.currentQuestionIndex];
+                let isCorrect = false;
+
+                if (qData.type === 'blank') {
+                    let userAns = document.getElementById('blank-user-field').value.trim();
+                    if (!userAns) { alert("Sila masukkan jawapan anda terlebih dahulu menggunakan pad kekunci!"); return; }
+                    isCorrect = (parseFloat(userAns) === parseFloat(qData.answer)) || (userAns.toLowerCase() === qData.answer.toLowerCase());
+                }
+                else if (qData.type === 'drag') {
+                    if (this.dragBuffer.length !== qData.answer.length) {
+                        alert("Sila klik dan susun KESEMUA item pilihan yang dipaparkan mengikut urutan sebelum menghantar!");
+                        return;
+                    }
+                    isCorrect = JSON.stringify(this.dragBuffer) === JSON.stringify(qData.answer);
+                }
+                else if (qData.type === 'match') {
+                    let targetKeys = Object.keys(qData.pairs);
+                    let allMatched = true;
+                    if (Object.keys(this.matchUserPairs).length !== targetKeys.length) {
+                        alert("Sila lengkapkan padanan bagi kesemua pasangan pembolehubah terlebih dahulu!");
+                        return;
+                    }
+                    targetKeys.forEach(k => {
+                        if (this.matchUserPairs[k] !== qData.pairs[k]) {
+                            allMatched = false;
+                        }
+                    });
+                    isCorrect = allMatched;
+                }
+
+                if (isCorrect) {
+                    this.handleCorrectAnswerFeedbackLoop();
+                } else {
+                    this.handleWrongAnswerFeedbackLoop();
+                }
+            }
+
+            processDirectAnswerEvaluation(selectedOption) {
+                let qData = this.activeQuestionsQueue[this.currentQuestionIndex];
+                if (selectedOption === qData.answer) {
+                    this.handleCorrectAnswerFeedbackLoop();
+                } else {
+                    this.handleWrongAnswerFeedbackLoop();
+                }
+            }
+
+            handleCorrectAnswerFeedbackLoop() {
+                clearInterval(this.countdownTimer);
+                this.audio.correct();
+                this.triggerVisualConfettiBurstEffect();
+
+                this.currentCombo++;
+                let addedScore = 10;
+                
+                // Track combo rewards tier checkpoints benchmarks allocations
+                if (this.currentCombo === 3) addedScore += 20;
+                if (this.currentCombo >= 5) addedScore += 50;
+
+                this.state.score += addedScore;
+                this.saveToLocalStorage();
+
+                // Flash temporary green glow border accent on workspace panel frame wrapper components
+                let panel = document.getElementById('game-panel-viewport');
+                panel.style.boxShadow = '0 0 35px rgba(74, 222, 128, 0.7)';
+                panel.style.borderColor = 'var(--accent-green)';
+
+                setTimeout(() => {
+                    panel.style.boxShadow = 'var(--glass-shadow)';
+                    panel.style.borderColor = 'var(--glass-border)';
+                    this.currentQuestionIndex++;
+                    this.loadActiveQuestionIndices();
+                }, 1000);
+            }
+
+            handleWrongAnswerFeedbackLoop(isTimeout = false) {
+                clearInterval(this.countdownTimer);
+                this.audio.wrong();
+                this.currentCombo = 0; // Break active streak immediately
+                this.currentLives--;
+
+                let panel = document.getElementById('game-panel-viewport');
+                panel.classList.add('shake');
+                panel.style.boxShadow = '0 0 35px rgba(248, 113, 113, 0.7)';
+                panel.style.borderColor = 'var(--accent-red)';
+
+                setTimeout(() => {
+                    panel.classList.remove('shake');
+                    panel.style.boxShadow = 'var(--glass-shadow)';
+                    panel.style.borderColor = 'var(--glass-border)';
+                    
+                    if (this.currentLives <= 0) {
+                        alert("Oksigen kapsul anda kehabisan (Nyawa 0)! Kapsul terpaksa timbul semula ke permukaan air. Cuba lagi untuk memperkemaskan strategi!");
+                        this.navigateTo('level-select');
+                    } else {
+                        if (isTimeout) alert("Masa menjawab bagi teka-teki ini telah tamat! Nyawa dikurangkan.");
+                        this.currentQuestionIndex++;
+                        this.loadActiveQuestionIndices();
+                    }
+                }, 1100);
+            }
+
+            handleZoneSuccessCompletionClearance() {
+                this.audio.victory();
+                this.triggerVisualConfettiBurstEffect();
+                
+                // Award standard cleared rewards resources criteria payouts
+                this.state.coins += 100;
+                
+                // Add next sequential stage block level permissions flags maps allocations tracks variables records
+                let currentId = this.activeZone.id;
+                if (!this.state.unlockedZones.includes(currentId + 1) && this.zonesRegistry[currentId + 1]) {
+                    this.state.unlockedZones.push(currentId + 1);
+                }
+
+                // Append zone-specific earned proficiency master badge tag trackers configurations structures
+                if (!this.state.earnedBadges.includes(this.activeZone.badge)) {
+                    this.state.earnedBadges.push(this.activeZone.badge);
+                }
+
+                this.saveToLocalStorage();
+                this.updateUIStatsWidgets();
+                this.renderZoneMaps();
+                this.renderBadgesGrid();
+
+                alert(`TAHNIAH! Anda berjaya menguasai kawasan ${this.activeZone.name}.\n\nGanjaran diperoleh:\n🎁 +100 Syiling Emas\n🏅 Lencana Kehormat: ${this.activeZone.badge} diaktifkan!`);
+
+                // Check overall endgame victory global conditional tracking loop parameters
+                if (this.state.earnedBadges.length >= Object.keys(this.zonesRegistry).length) {
+                    // All zones fully mastered! Unlock victory screen layout context details
+                    this.navigateTo('victory-screen');
+                } else {
+                    this.navigateTo('level-select');
+                }
+            }
+
+            confirmSurrender() {
+                if (confirm("Adakah anda pasti mahu menarik diri keluar kembali ke peta pengembaraan? Semua kemajuan semasa zon ini akan hilang.")) {
+                    clearInterval(this.countdownTimer);
+                    this.navigateTo('level-select');
+                }
+            }
+
+            syncCertName(val) {
+                this.state.studentName = val;
+                this.saveToLocalStorage();
+            }
+
+            toggleAudio() {
+                this.audio.muted = !this.audio.muted;
+                document.getElementById('audio-icon').innerText = this.audio.muted ? '🔇' : '🔊';
+                document.getElementById('audio-text').innerText = this.audio.muted ? 'Bunyi: Padam' : 'Bunyi: Aktif';
+            }
+
+            // High Fidelity Canvas Confetti Explosion Rendering system
+            triggerVisualConfettiBurstEffect() {
+                const canvas = document.getElementById('confetti-canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+
+                let particles = [];
+                for (let i = 0; i < 80; i++) {
+                    particles.push({
+                        x: canvas.width / 2,
+                        y: canvas.height / 2 + 100,
+                        vx: (Math.random() - 0.5) * 14,
+                        vy: (Math.random() - 0.7) * 16 - 4,
+                        size: Math.random() * 8 + 4,
+                        color: `hsl(${Math.random() * 360}, 90%, 60%)`,
+                        alpha: 1,
+                        gravity: 0.24
+                    });
+                }
+
+                function renderLoop() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    let active = false;
+                    particles.forEach(p => {
+                        if (p.alpha > 0) {
+                            active = true;
+                            p.x += p.vx;
+                            p.y += p.vy;
+                            p.vy += p.gravity;
+                            p.alpha -= 0.015;
+                            ctx.globalAlpha = p.alpha;
+                            ctx.fillStyle = p.color;
+                            ctx.beginPath();
+                            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+                    if (active) {
+                        requestAnimationFrame(renderLoop);
+                    } else {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    }
+                }
+                renderLoop();
+            }
+        }
+
+        // Initialize globally instantiated active execution instances thread triggers anchors definitions loops handles
+        const gameEngine = new MathTreasureGame();
+        window.addEventListener('DOMContentLoaded', () => {
+            gameEngine.init();
+        });
+    </script>
+</body>
+</html>
